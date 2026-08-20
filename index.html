@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아낌없이 주는 시나무 - 안티그래비티 힐링 시 정원</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['class', '[data-theme="night"]'],
+      theme: {
+        extend: {
+          colors: {
+            'bg-primary': 'var(--bg-primary)',
+            'bg-secondary': 'var(--bg-secondary)',
+            'bg-card': 'var(--bg-card)',
+            'bg-accent': 'var(--bg-accent)',
+            'text-primary': 'var(--text-primary)',
+            'text-secondary': 'var(--text-secondary)',
+            'text-muted': 'var(--text-muted)',
+            'accent-green': 'var(--accent-green)',
+            'accent-gold': 'var(--accent-gold)',
+            'accent-terracotta': 'var(--accent-terracotta)',
+            'accent-lavender': 'var(--accent-lavender)',
+            'border-color': 'var(--border-color)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="paper-texture min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-900 pb-20 sm:pb-12">
+
+  <!-- Falling Leaves Canvas Overlay -->
+  <canvas id="leaves-canvas"></canvas>
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-30 bg-bg-primary/90 backdrop-blur-md border-b border-border-color transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group" onclick="switchMainTab('forest')">
+        <div class="w-12 h-12 rounded-full overflow-hidden border border-accent-gold/40 shadow-sm transition-transform group-hover:scale-105 bg-bg-card">
+          <img src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/healing_tree_logo_1787110913137.jpg" onerror="this.src='assets/logo.jpg'" alt="아낌없이 주는 시나무 로고" class="w-full h-full object-cover">
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold font-batang text-text-primary tracking-wide group-hover:text-accent-green transition-colors">
+            아낌없이 주는 시나무
+          </h1>
+          <p class="text-[10px] sm:text-[11px] font-sans-ui text-text-muted tracking-wider">
+            THE GIVING POETRY TREE • HEALING & REST
+          </p>
+        </div>
+      </a>
+
+      <!-- 5 Main Navigation Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-6 lg:gap-8">
+        <button class="nav-tab-btn active text-sm lg:text-base py-2 text-text-secondary hover:text-accent-green" data-target="forest">
+          🌿 시나무 숲
+        </button>
+        <button class="nav-tab-btn text-sm lg:text-base py-2 text-text-secondary hover:text-accent-green" data-target="today">
+          🍃 오늘의 잎사귀
+        </button>
+        <button class="nav-tab-btn text-sm lg:text-base py-2 text-text-secondary hover:text-accent-green" data-target="postcard">
+          💌 시 엽서 공방
+        </button>
+        <button class="nav-tab-btn text-sm lg:text-base py-2 text-text-secondary hover:text-accent-green" data-target="resting">
+          ☕ 쉼의 그늘
+        </button>
+        <button class="nav-tab-btn text-sm lg:text-base py-2 text-text-secondary hover:text-accent-green" data-target="collection">
+          📜 나의 시집 & 방명록
+        </button>
+      </nav>
+
+      <!-- Quick Controls: BGM Toggle, Ambient Sounds & Theme -->
+      <div class="flex items-center gap-2 sm:gap-3 font-sans-ui">
+        
+        <!-- Quick BGM Button -->
+        <button id="header-bgm-toggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent-gold/15 border border-accent-gold/40 text-xs font-medium text-accent-gold hover:bg-accent-gold hover:text-white transition-all shadow-sm" title="잔잔한 피아노 음악 재생/정지">
+          <i data-lucide="music" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">음악 듣기</span>
+        </button>
+
+        <!-- Ambient Sound Mini Player -->
+        <div class="hidden sm:flex items-center bg-bg-card border border-border-color rounded-full p-1 shadow-sm">
+          <button class="ambient-btn p-1.5 rounded-full hover:bg-bg-secondary text-text-secondary transition-colors" data-sound="rain" title="포근한 빗소리">
+            <i data-lucide="cloud-rain" class="w-3.5 h-3.5"></i>
+          </button>
+          <button class="ambient-btn p-1.5 rounded-full hover:bg-bg-secondary text-text-secondary transition-colors" data-sound="wind" title="숲의 바람소리">
+            <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+          </button>
+          <button class="ambient-btn p-1.5 rounded-full hover:bg-bg-secondary text-text-secondary transition-colors" data-sound="fire" title="따스한 모닥불">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="p-2.5 rounded-full bg-bg-card border border-border-color hover:bg-bg-secondary shadow-sm transition-colors" title="테마 변경 (낮/밤)">
+          <i data-lucide="moon" class="w-5 h-5 text-text-secondary"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- 5 Tabs Bar for Mobile -->
+    <div class="md:hidden flex items-center justify-around border-t border-border-color/60 bg-bg-card/90 py-2 px-2 overflow-x-auto text-xs font-sans-ui whitespace-nowrap">
+      <button class="nav-tab-btn active px-2 py-1 text-text-secondary" data-target="forest">🌿 시나무 숲</button>
+      <button class="nav-tab-btn px-2 py-1 text-text-secondary" data-target="today">🍃 오늘의 잎</button>
+      <button class="nav-tab-btn px-2 py-1 text-text-secondary" data-target="postcard">💌 엽서 공방</button>
+      <button class="nav-tab-btn px-2 py-1 text-text-secondary" data-target="resting">☕ 쉼의 그늘</button>
+      <button class="nav-tab-btn px-2 py-1 text-text-secondary" data-target="collection">📜 나의 시집</button>
+    </div>
+  </header>
+
+  <!-- Hero Section with Scenic Healing Artwork -->
+  <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+    <div class="hero-art-wrapper relative min-h-[340px] sm:min-h-[420px] flex items-center justify-center text-center p-6 sm:p-12">
+      
+      <!-- Background Scenic Image -->
+      <img src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/healing_background_1787111093915.jpg" alt="안티그래비티 힐링 시나무 배경" class="hero-art-img absolute inset-0 w-full h-full object-cover">
+      
+      <!-- Gentle Vignette Gradient Overlay -->
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/25 backdrop-blur-[0.5px]"></div>
+
+      <!-- Hero Glass Card Content -->
+      <div class="relative z-10 max-w-3xl mx-auto text-white space-y-4">
+        
+        <!-- Floating Logo Icon -->
+        <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-full p-1 bg-white/20 backdrop-blur-md border border-white/40 shadow-2xl antigravity-float cursor-pointer" onclick="triggerLeafShake()" title="시나무 흔들기">
+          <img id="hero-tree-img" src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/healing_tree_logo_1787110913137.jpg" onerror="this.src='assets/logo.jpg'" alt="시나무 로고" class="w-full h-full object-cover rounded-full">
+        </div>
+
+        <span class="inline-block text-xs font-sans-ui px-4 py-1 rounded-full bg-emerald-600/80 backdrop-blur-md text-emerald-100 font-medium shadow-md">
+          ✨ 중력을 벗어나 흩날리는 시(詩)의 잎사귀
+        </span>
+
+        <h2 class="text-2xl sm:text-4xl lg:text-5xl font-bold font-batang leading-tight drop-shadow-md">
+          당신의 지친 마음에 건네는<br class="hidden sm:block"> 따뜻한 쉼과 시 한 편
+        </h2>
+        
+        <p class="text-sm sm:text-base font-batang text-neutral-100 max-w-xl mx-auto leading-relaxed drop-shadow-sm opacity-95">
+          한국 명시 50선과 외국 명시 50선이 머무는 고요한 호숫가에서<br class="hidden sm:block">
+          은은한 피아노 선율과 자연의 소리로 깊은 휴식을 누려보세요.
+        </p>
+
+        <!-- Action Quick Links -->
+        <div class="pt-2 flex flex-wrap justify-center items-center gap-3 font-sans-ui">
+          <button onclick="switchMainTab('today')" class="px-5 py-2.5 rounded-full bg-accent-gold hover:bg-accent-gold/90 text-white text-xs sm:text-sm font-semibold shadow-lg transition-all transform active:scale-95 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>오늘의 시 만나기</span>
+          </button>
+          <button onclick="toggleGlobalBgm()" class="px-5 py-2.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/40 text-white text-xs sm:text-sm font-medium shadow-lg transition-all flex items-center gap-1.5">
+            <i data-lucide="music-2" class="w-4 h-4 text-amber-300"></i>
+            <span id="hero-bgm-text">잔잔한 음악 틀기</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Main Container with 5 Tab Views -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1 w-full">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: 🌿 시나무 숲 (Poetry Forest - All 100 Poems Catalog) -->
+    <!-- ================================================================= -->
+    <section id="view-forest" class="tab-view active-view space-y-8">
+      
+      <!-- Lyrical Genre Art Showcase Cards -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg sm:text-xl font-bold font-batang text-text-primary flex items-center gap-2">
+            <i data-lucide="palette" class="w-5 h-5 text-accent-gold"></i>
+            <span>감성 장르별 서정 테마관</span>
+          </h3>
+          <span class="text-xs font-sans-ui text-text-muted">클릭하여 해당 장르의 시들을 모아보세요</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 font-sans-ui">
+          
+          <!-- Genre 1: Comfort & Life -->
+          <div class="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-border-color cursor-pointer transition-all transform hover:-translate-y-1" onclick="selectGenreFilter('위로/인생')">
+            <div class="h-44 overflow-hidden relative">
+              <img src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/genre_comfort_life_1787112116004.jpg" alt="위로와 인생 서정화" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-4 text-white">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/80 font-medium">🌱 위로 / 인생</span>
+              <h4 class="font-bold font-batang text-lg mt-1 text-amber-100">햇살 비치는 고요한 숲길</h4>
+              <p class="text-xs opacity-85 line-clamp-1 mt-0.5">흔들리며 피는 꽃, 가지 않은 길, 귀천...</p>
+            </div>
+          </div>
+
+          <!-- Genre 2: Love & Longing -->
+          <div class="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-border-color cursor-pointer transition-all transform hover:-translate-y-1" onclick="selectGenreFilter('그리움/사랑')">
+            <div class="h-44 overflow-hidden relative">
+              <img src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/genre_love_longing_1787112362457.jpg" alt="그리움과 사랑 서정화" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-4 text-white">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/80 font-medium">💌 그리움 / 사랑</span>
+              <h4 class="font-bold font-batang text-lg mt-1 text-rose-100">노을 바다 위 띄운 등불 배</h4>
+              <p class="text-xs opacity-85 line-clamp-1 mt-0.5">진달래꽃, 님의 침묵, 소네트 18번, 미라보 다리...</p>
+            </div>
+          </div>
+
+          <!-- Genre 3: Contemplation & Soul -->
+          <div class="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-border-color cursor-pointer transition-all transform hover:-translate-y-1" onclick="selectGenreFilter('사색/자아')">
+            <div class="h-44 overflow-hidden relative">
+              <img src="file:///C:/Users/Student/.gemini/antigravity/brain/bb7de5c7-6747-4c56-8dac-ef92bb50735d/genre_contemplation_1787112416276.jpg" alt="사색과 자아 서정화" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 p-4 text-white">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/80 font-medium">🌙 사색 / 자아</span>
+              <h4 class="font-bold font-batang text-lg mt-1 text-indigo-100">달빛 비치는 창가와 서재</h4>
+              <p class="text-xs opacity-85 line-clamp-1 mt-0.5">서시, 자화상, 가을날, 알바트로스, 황무지...</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sub-Tabs & Filter Controls -->
+      <div class="pt-4 space-y-5">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border-color pb-3">
+          <div class="flex gap-2 sm:gap-4 text-sm font-sans-ui">
+            <button class="subtab-btn active-subtab font-bold text-accent-green border-b-2 border-accent-green pb-1 transition-colors" data-subtab="all">
+              전체 100선
+            </button>
+            <button class="subtab-btn text-text-secondary hover:text-text-primary pb-1 transition-colors" data-subtab="korean">
+              한국 명시 50선
+            </button>
+            <button class="subtab-btn text-text-secondary hover:text-text-primary pb-1 transition-colors" data-subtab="foreign">
+              외국 명시 50선
+            </button>
+          </div>
+          <div class="text-xs font-sans-ui text-text-muted">
+            총 <span id="poem-count" class="font-bold text-accent-green">100편</span>의 시가 기다립니다
+          </div>
+        </div>
+
+        <!-- Search & Category Badges -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 font-sans-ui">
+          
+          <!-- Category Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="category-btn bg-accent-green text-white text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors shadow-sm" data-category="all">
+              전체 감성
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="위로/인생">
+              🌱 위로/인생
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="그리움/사랑">
+              💌 그리움/사랑
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="사색/자아">
+              🌙 사색/자아
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="희망/용기">
+              ☀️ 희망/용기
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="자연/동심">
+              🌸 자연/동심
+            </button>
+            <button class="category-btn bg-bg-card border border-border-color text-text-secondary hover:text-text-primary text-xs px-3.5 py-1.5 rounded-full font-medium transition-colors" data-category="슬픔/치유">
+              💧 슬픔/치유
+            </button>
+          </div>
+
+          <!-- Search Input Bar -->
+          <div class="relative min-w-[280px]">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"></i>
+            <input 
+              id="search-input" 
+              type="text" 
+              placeholder="시 제목, 시인, 명구절 검색..." 
+              class="w-full bg-bg-card border border-border-color rounded-full pl-10 pr-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-green focus:ring-1 focus:ring-accent-green transition-all shadow-sm"
+            >
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Poem Cards Grid -->
+      <div id="poems-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: 🍃 오늘의 잎사귀 (Today's Leaf & Narration Focus) -->
+    <!-- ================================================================= -->
+    <section id="view-today" class="tab-view max-w-3xl mx-auto space-y-8 py-4">
+      
+      <div class="text-center space-y-2">
+        <span class="text-xs font-sans-ui px-3 py-1 rounded-full bg-accent-green/15 text-accent-green font-semibold tracking-wider uppercase">
+          TODAY'S POETIC LEAF
+        </span>
+        <h3 class="text-3xl font-bold font-batang text-text-primary">오늘, 시나무가 건네는 잎사귀</h3>
+        <p class="text-sm font-sans-ui text-text-muted">우연히 마주친 시 한 편이 당신의 하루를 따뜻하게 감싸 안습니다.</p>
+      </div>
+
+      <!-- Spotlight Poem Card -->
+      <div class="bg-bg-card border-2 border-accent-gold/40 rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+        
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-border-color/60">
+          <div>
+            <span id="today-category" class="badge-category">위로/인생</span>
+            <h4 id="today-title" class="text-2xl sm:text-3xl font-bold font-batang text-text-primary mt-2">서시</h4>
+            <p id="today-author" class="text-sm font-sans-ui text-text-muted mt-1">윤동주</p>
+          </div>
+          <button id="today-fav-btn" class="p-3 rounded-full bg-bg-secondary hover:bg-accent-gold/20 transition-colors">
+            <i data-lucide="heart" class="w-6 h-6 text-text-muted"></i>
+          </button>
+        </div>
+
+        <!-- Full Verse Content -->
+        <div id="today-content" class="text-center font-batang text-lg sm:text-xl leading-loose text-text-primary py-4 whitespace-pre-line">
+          <!-- Text -->
+        </div>
+
+        <!-- Commentary Box -->
+        <div class="mt-8 p-4 rounded-2xl bg-bg-secondary/60 border border-border-color text-xs font-sans-ui text-text-secondary leading-relaxed">
+          <span class="font-bold text-accent-green block mb-1">🌿 오늘의 사색 노트</span>
+          <p id="today-desc"></p>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="mt-8 pt-6 border-t border-border-color flex flex-wrap items-center justify-between gap-4 font-sans-ui">
+          <button id="today-tts-btn" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-green hover:bg-accent-green/90 text-white text-sm font-medium shadow-md transition-all">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>차분한 시 낭송 듣기</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="today-postcard-btn" class="px-4 py-2.5 rounded-full bg-bg-secondary border border-border-color hover:bg-bg-accent text-text-primary text-xs font-medium transition-colors flex items-center gap-1.5">
+              <i data-lucide="image" class="w-4 h-4 text-accent-gold"></i>
+              <span>엽서로 만들기</span>
+            </button>
+            <button id="today-shuffle-btn" class="px-4 py-2.5 rounded-full bg-accent-gold hover:bg-accent-gold/90 text-white text-xs font-medium shadow-sm transition-colors flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>잎사귀 다시 뽑기</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: 💌 시 엽서 공방 (Postcard Studio) -->
+    <!-- ================================================================= -->
+    <section id="view-postcard" class="tab-view max-w-5xl mx-auto space-y-8 py-4">
+      
+      <div class="text-center space-y-2">
+        <span class="text-xs font-sans-ui px-3 py-1 rounded-full bg-accent-gold/15 text-accent-gold font-semibold tracking-wider uppercase">
+          POSTCARD STUDIO
+        </span>
+        <h3 class="text-3xl font-bold font-batang text-text-primary">나만의 감성 시 엽서 공방</h3>
+        <p class="text-sm font-sans-ui text-text-muted">마음에 닿은 시 구절을 아름다운 엽서로 빚어내어 소장하거나 전해보세요.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Studio Controls (Left 5 Cols) -->
+        <div class="lg:col-span-5 bg-bg-card border border-border-color rounded-3xl p-6 shadow-sm space-y-6 font-sans-ui">
+          
+          <div>
+            <label class="block text-xs font-semibold text-text-secondary mb-2">1. 엽서에 담을 시 선택</label>
+            <select id="studio-poem-select" class="w-full bg-bg-secondary border border-border-color rounded-xl p-3 text-sm text-text-primary focus:outline-none focus:border-accent-green">
+              <!-- Dynamically populated options -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-text-secondary mb-2">2. 엽서 배경 테마</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-border-color bg-bg-secondary cursor-pointer hover:border-accent-gold">
+                <input type="radio" name="studio-theme" value="cream" checked class="accent-amber-600">
+                <span class="text-xs font-medium">📜 크림 한지</span>
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-border-color bg-bg-secondary cursor-pointer hover:border-accent-gold">
+                <input type="radio" name="studio-theme" value="night" class="accent-blue-600">
+                <span class="text-xs font-medium">🌙 깊은 밤하늘</span>
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-border-color bg-bg-secondary cursor-pointer hover:border-accent-gold">
+                <input type="radio" name="studio-theme" value="forest" class="accent-green-600">
+                <span class="text-xs font-medium">🌲 청량한 숲</span>
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-border-color bg-bg-secondary cursor-pointer hover:border-accent-gold">
+                <input type="radio" name="studio-theme" value="sunset" class="accent-rose-600">
+                <span class="text-xs font-medium">🌅 따스한 노을</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-text-secondary mb-2">3. 나만의 메시지 또는 시 구절 직접 수정</label>
+            <textarea id="studio-custom-quote" rows="3" class="w-full bg-bg-secondary border border-border-color rounded-xl p-3 text-xs text-text-primary focus:outline-none focus:border-accent-green resize-none" placeholder="시 구절 또는 마음을 전할 문장을 직접 적으셔도 됩니다."></textarea>
+          </div>
+
+          <div class="pt-4 border-t border-border-color flex flex-col gap-2.5">
+            <button id="studio-download-btn" class="w-full py-3 rounded-xl bg-accent-green hover:bg-accent-green/90 text-white text-sm font-medium shadow-md transition-all flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>엽서 이미지 저장 (PNG)</span>
+            </button>
+            <button id="studio-copy-btn" class="w-full py-3 rounded-xl bg-bg-secondary border border-border-color hover:bg-bg-accent text-text-primary text-sm font-medium transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>클립보드에 이미지 복사</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Studio Preview Canvas (Right 7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center bg-bg-card/50 border border-border-color rounded-3xl p-6 sm:p-8 shadow-sm">
+          <canvas id="studio-postcard-canvas" class="max-w-full rounded-2xl shadow-xl border border-border-color/80"></canvas>
+          <p class="text-xs font-sans-ui text-text-muted mt-4">
+            미리보기 엽서 크기: 800 x 1000 고해상도 규격
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: ☕ 쉼의 그늘 (Resting Lounge & Multi-Channel Soundscapes) -->
+    <!-- ================================================================= -->
+    <section id="view-resting" class="tab-view max-w-4xl mx-auto space-y-10 py-4 font-sans-ui">
+      
+      <div class="text-center space-y-2">
+        <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold tracking-wider uppercase">
+          MEDITATION & SOUNDSCAPE
+        </span>
+        <h3 class="text-3xl font-bold font-batang text-text-primary">시나무 그늘 아래, 온전한 쉼</h3>
+        <p class="text-sm text-text-muted">잔잔한 피아노 음악과 자연의 백색소음을 조율하고, 마음챙김 호흡으로 긴장을 풀어보세요.</p>
+      </div>
+
+      <!-- Breathing Meditation Circle -->
+      <div class="bg-bg-card border border-border-color rounded-3xl p-8 sm:p-12 text-center shadow-sm flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full border-4 border-accent-green/40 bg-accent-green/10 flex items-center justify-center breathing-circle mb-6">
+          <div class="text-center">
+            <i data-lucide="wind" class="w-8 h-8 mx-auto text-accent-green mb-1 opacity-70"></i>
+            <span id="breathing-guide-text" class="text-base sm:text-lg font-bold font-batang text-text-primary">숨 들이쉬기...</span>
+          </div>
+        </div>
+        <p class="text-xs text-text-muted max-w-md">
+          원이 커질 때 천천히 숨을 들이마시고, 원이 작아질 때 편안하게 숨을 내쉬어 보세요.
+        </p>
+      </div>
+
+      <!-- Soundscape & Piano Mixer -->
+      <div class="bg-bg-card border border-border-color rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between pb-4 border-b border-border-color">
+          <h4 class="font-bold font-batang text-lg text-text-primary flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-accent-gold"></i>
+            <span>힐링 사운드 & 음악 믹서 (Sound Mixer)</span>
+          </h4>
+          <button id="master-sound-toggle" class="text-xs px-4 py-1.5 rounded-full bg-accent-green text-white font-medium hover:bg-accent-green/90 transition-colors">
+            전체 재생 / 정지
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          
+          <!-- Piano BGM Slider -->
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-accent-gold/40 space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-1.5 font-medium text-amber-900 dark:text-amber-300">
+                <i data-lucide="music-2" class="w-4 h-4 text-accent-gold"></i> 피아노 선율
+              </span>
+              <span id="vol-piano-val" class="text-xs text-text-muted">50%</span>
+            </div>
+            <input id="slider-piano" type="range" min="0" max="100" value="50" class="w-full h-1.5 bg-border-color rounded-lg cursor-pointer">
+          </div>
+
+          <!-- Rain Slider -->
+          <div class="p-4 rounded-2xl bg-bg-secondary/60 border border-border-color space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-1.5 font-medium text-text-primary">
+                <i data-lucide="cloud-rain" class="w-4 h-4 text-blue-500"></i> 포근한 빗소리
+              </span>
+              <span id="vol-rain-val" class="text-xs text-text-muted">30%</span>
+            </div>
+            <input id="slider-rain" type="range" min="0" max="100" value="30" class="w-full h-1.5 bg-border-color rounded-lg cursor-pointer">
+          </div>
+
+          <!-- Wind Slider -->
+          <div class="p-4 rounded-2xl bg-bg-secondary/60 border border-border-color space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-1.5 font-medium text-text-primary">
+                <i data-lucide="wind" class="w-4 h-4 text-emerald-500"></i> 숲의 바람소리
+              </span>
+              <span id="vol-wind-val" class="text-xs text-text-muted">25%</span>
+            </div>
+            <input id="slider-wind" type="range" min="0" max="100" value="25" class="w-full h-1.5 bg-border-color rounded-lg cursor-pointer">
+          </div>
+
+          <!-- Fire Slider -->
+          <div class="p-4 rounded-2xl bg-bg-secondary/60 border border-border-color space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-1.5 font-medium text-text-primary">
+                <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i> 따스한 모닥불
+              </span>
+              <span id="vol-fire-val" class="text-xs text-text-muted">0%</span>
+            </div>
+            <input id="slider-fire" type="range" min="0" max="100" value="0" class="w-full h-1.5 bg-border-color rounded-lg cursor-pointer">
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 5: 📜 나의 시집 & 방명록 (Collection & Community Wall) -->
+    <!-- ================================================================= -->
+    <section id="view-collection" class="tab-view max-w-6xl mx-auto space-y-12 py-4">
+      
+      <!-- Subtabs for Collection / Guestbook -->
+      <div class="flex items-center justify-center gap-4 border-b border-border-color pb-4 font-sans-ui">
+        <button id="sub-btn-myfavs" class="px-6 py-2 rounded-full bg-accent-green text-white font-medium text-sm shadow-sm transition-colors" onclick="toggleCollectionSubtab('favs')">
+          💖 내가 아끼는 시집 (<span id="fav-count-badge">0</span>)
+        </button>
+        <button id="sub-btn-guest" class="px-6 py-2 rounded-full bg-bg-card border border-border-color text-text-secondary hover:text-text-primary font-medium text-sm transition-colors" onclick="toggleCollectionSubtab('guest')">
+          🌿 쉬어가는 방명록
+        </button>
+      </div>
+
+      <!-- 5-1. My Favorites Section -->
+      <div id="subview-favs" class="space-y-6">
+        <div class="text-center max-w-md mx-auto mb-6">
+          <h4 class="text-2xl font-bold font-batang text-text-primary">나의 시집 보관함</h4>
+          <p class="text-xs font-sans-ui text-text-muted mt-1">하트를 눌러 보관한 나만의 애송시들을 언제든 꺼내 읽어보세요.</p>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+
+      <!-- 5-2. Guestbook Section -->
+      <div id="subview-guest" class="hidden max-w-4xl mx-auto space-y-8">
+        
+        <div class="text-center">
+          <h4 class="text-2xl font-bold font-batang text-text-primary">시나무 그늘 아래 나눈 한 줄</h4>
+          <p class="text-xs font-sans-ui text-text-muted mt-1">오늘 당신의 마음에 닿은 시의 감상이나 따뜻한 격려를 남겨주세요.</p>
+        </div>
+
+        <!-- Input Box -->
+        <div class="bg-bg-card border border-border-color rounded-2xl p-6 shadow-sm font-sans-ui">
+          <div class="flex flex-col sm:flex-row gap-3 mb-3">
+            <input 
+              id="guestbook-author" 
+              type="text" 
+              placeholder="닉네임 (예: 지나가는 바람)" 
+              class="bg-bg-secondary border border-border-color rounded-xl px-4 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-green flex-1"
+            >
+            <button id="guestbook-submit" class="bg-accent-green hover:bg-accent-green/90 text-white text-sm font-medium px-6 py-2 rounded-xl transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>남기기</span>
+            </button>
+          </div>
+          <textarea 
+            id="guestbook-input" 
+            rows="2" 
+            placeholder="지친 마음을 보듬는 문장이나 나누고 싶은 생각을 적어보세요..." 
+            class="w-full bg-bg-secondary border border-border-color rounded-xl p-3 text-sm text-text-primary focus:outline-none focus:border-accent-green resize-none"
+          ></textarea>
+        </div>
+
+        <!-- List Grid -->
+        <div id="guestbook-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <!-- Dynamically filled -->
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Floating Calm BGM Mini Bar (Bottom Right) -->
+  <aside class="bgm-floating-bar font-sans-ui" id="bgm-floating-bar">
+    <!-- Spinning Vinyl / Leaf Icon -->
+    <div id="bgm-vinyl" class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-600 to-amber-300 flex items-center justify-center text-white shadow-md cursor-pointer" onclick="toggleGlobalBgm()" title="음악 켜기/끄기">
+      <i data-lucide="disc" class="w-5 h-5"></i>
+    </div>
+
+    <!-- Track Info & Equalizer -->
+    <div class="flex flex-col cursor-pointer" onclick="cycleBgmTrack()">
+      <div class="flex items-center gap-1.5">
+        <span id="bgm-track-title" class="text-xs font-semibold text-text-primary max-w-[140px] truncate">
+          달빛 어린 시나무
+        </span>
+        <div class="flex items-center gap-0.5 h-3">
+          <span class="music-bar" id="mbar-1"></span>
+          <span class="music-bar" id="mbar-2"></span>
+          <span class="music-bar" id="mbar-3"></span>
+        </div>
+      </div>
+      <span class="text-[10px] text-text-muted hover:text-accent-green">
+        클릭하여 다음 곡 변경 🎵
+      </span>
+    </div>
+
+    <!-- Play/Pause Mini Button -->
+    <button id="bgm-play-btn" class="p-1.5 rounded-full bg-accent-green text-white hover:bg-accent-green/90 shadow-sm transition-transform active:scale-95" onclick="toggleGlobalBgm()">
+      <i data-lucide="play" class="w-3.5 h-3.5" id="bgm-btn-icon"></i>
+    </button>
+  </aside>
+
+  <!-- Full Poem Reading Modal (Global Modal) -->
+  <div id="poem-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-bg-card border border-border-color rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-border-color flex items-center justify-between bg-bg-secondary/40">
+        <div>
+          <span id="modal-category" class="badge-category">카테고리</span>
+          <h2 id="modal-title" class="text-2xl font-bold font-batang text-text-primary mt-1">시 제목</h2>
+          <p id="modal-author" class="text-sm font-sans-ui text-text-muted mt-0.5">시인</p>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <!-- Font Size Adjuster -->
+          <div class="flex items-center bg-bg-card border border-border-color rounded-full px-2 py-1 font-sans-ui text-xs text-text-muted">
+            <button id="font-size-minus" class="p-1 hover:text-text-primary" title="글자 축소">가-</button>
+            <span class="px-1 text-border-color">|</span>
+            <button id="font-size-plus" class="p-1 hover:text-text-primary font-bold" title="글자 확대">가+</button>
+          </div>
+
+          <button id="modal-fav-btn" class="p-2 rounded-full hover:bg-bg-secondary text-text-muted transition-colors" title="보관함에 담기">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </button>
+          <button id="modal-close-btn" class="p-2 rounded-full hover:bg-bg-secondary text-text-muted transition-colors" title="닫기">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Content (Poem Scroll Area) -->
+      <div class="p-8 overflow-y-auto flex-1 leading-loose text-text-primary font-batang" style="max-height: 55vh;">
+        <div id="modal-content" class="text-center whitespace-pre-line py-4">
+          <!-- Full poem text -->
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-border-color/60 text-xs font-sans-ui text-text-muted leading-relaxed">
+          <p class="font-semibold text-accent-green mb-1">🌿 시 감상 & 해설</p>
+          <p id="modal-desc"></p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-border-color bg-bg-secondary/40 flex flex-wrap items-center justify-between gap-3 font-sans-ui">
+        <button id="modal-tts-btn" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-bg-card border border-border-color hover:bg-bg-secondary text-text-primary text-xs font-medium transition-colors">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span>시 낭송 듣기</span>
+        </button>
+
+        <button id="modal-postcard-btn" class="flex items-center gap-1.5 px-5 py-2 rounded-full bg-accent-gold text-white hover:bg-accent-gold/90 text-xs font-medium shadow-sm transition-colors">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span>시 엽서 공방으로 보내기</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-bg-card border-t border-border-color mt-16 py-8 text-center text-xs font-sans-ui text-text-muted">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col items-center gap-2">
+      <p class="font-batang text-sm text-text-secondary">
+        아낌없이 주는 시나무 (The Giving Poetry Tree)
+      </p>
+      <p>
+        중력을 벗어난 시의 공간에서 마음의 평안과 안식을 선물합니다
+      </p>
+      <p class="text-[11px] opacity-70 mt-2">
+        © 2026 아낌없이 주는 시나무. All poems are curated for personal resting & literature appreciation.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/poems-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+/* Google Web Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@300;400;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #fbf8f3;
+  --bg-secondary: #f4eee3;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-accent: #e8ded2;
+  --text-primary: #2d2a26;
+  --text-secondary: #5c554e;
+  --text-muted: #8c8278;
+  --accent-green: #406038;
+  --accent-gold: #c29b38;
+  --accent-terracotta: #b85d43;
+  --accent-lavender: #8e7dbe;
+  --border-color: #e5ded2;
+  --paper-shadow: 0 4px 20px -2px rgba(45, 42, 38, 0.06), 0 2px 6px -1px rgba(45, 42, 38, 0.04);
+  --paper-shadow-hover: 0 12px 28px -4px rgba(45, 42, 38, 0.12), 0 4px 12px -2px rgba(45, 42, 38, 0.06);
+}
+
+[data-theme="night"] {
+  --bg-primary: #11151a;
+  --bg-secondary: #181f26;
+  --bg-card: rgba(26, 34, 43, 0.92);
+  --bg-accent: #263240;
+  --text-primary: #e6e9ed;
+  --text-secondary: #a9b5c2;
+  --text-muted: #6e7d8d;
+  --accent-green: #6da760;
+  --accent-gold: #e5b958;
+  --accent-terracotta: #e07a5f;
+  --accent-lavender: #b39ddb;
+  --border-color: #273444;
+  --paper-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  --paper-shadow-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Gowun Batang', 'Noto Serif KR', serif;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  overflow-x: hidden;
+  line-height: 1.8;
+}
+
+/* Texture overlay for paper feeling */
+.paper-texture {
+  background-image: radial-gradient(rgba(180, 160, 130, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+[data-theme="night"] .paper-texture {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+}
+
+/* Hero Artwork Container with Antigravity Glow */
+.hero-art-wrapper {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px -10px rgba(64, 96, 56, 0.25), 0 0 30px rgba(194, 155, 56, 0.15);
+}
+
+.hero-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-art-wrapper:hover .hero-art-img {
+  transform: scale(1.03);
+}
+
+/* Floating zero-gravity keyframes */
+@keyframes antigravityFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.antigravity-float {
+  animation: antigravityFloat 6s ease-in-out infinite;
+}
+
+/* Modern font classes */
+.font-sans-ui {
+  font-family: 'Pretendard', sans-serif;
+}
+
+.font-batang {
+  font-family: 'Gowun Batang', serif;
+}
+
+.font-serif-kr {
+  font-family: 'Noto Serif KR', serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Falling Leaves Canvas */
+#leaves-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Main Navigation 5 Tabs */
+.nav-tab-btn {
+  font-family: 'Pretendard', sans-serif;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.nav-tab-btn.active {
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+.nav-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 3px;
+  background-color: var(--accent-green);
+  border-radius: 2px;
+}
+
+/* Card Transitions */
+.poem-card {
+  background-color: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--paper-shadow);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.poem-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--paper-shadow-hover);
+  border-color: var(--accent-gold);
+}
+
+.poem-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--accent-green), var(--accent-gold));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.poem-card:hover::before {
+  opacity: 1;
+}
+
+/* Category Badges */
+.badge-category {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 0.75rem;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+/* Sound pulse & animations */
+@keyframes soundPulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+.sound-playing {
+  animation: soundPulse 2s infinite ease-in-out;
+  color: var(--accent-gold) !important;
+}
+
+/* Floating BGM Widget */
+.bgm-floating-bar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  backdrop-filter: blur(16px);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-gold);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bgm-floating-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* Spinning Vinyl Animation */
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-spinning {
+  animation: spinVinyl 6s linear infinite;
+}
+
+/* Equalizer Bars Animation */
+@keyframes musicWave {
+  0% { height: 4px; }
+  50% { height: 16px; }
+  100% { height: 8px; }
+}
+
+.music-bar {
+  width: 3px;
+  height: 8px;
+  background-color: var(--accent-green);
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.music-bar.active:nth-child(1) { animation: musicWave 1.0s ease-in-out infinite alternate; }
+.music-bar.active:nth-child(2) { animation: musicWave 1.3s ease-in-out infinite alternate 0.2s; }
+.music-bar.active:nth-child(3) { animation: musicWave 0.9s ease-in-out infinite alternate 0.4s; }
+
+/* Leaf shake animation */
+@keyframes leafFlutter {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(8deg) scale(1.05); }
+  50% { transform: rotate(-8deg) scale(1.08); }
+  75% { transform: rotate(4deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.leaf-shake {
+  animation: leafFlutter 0.8s ease-in-out;
+}
+
+/* Breathing Circle for Meditation */
+@keyframes breatheCycle {
+  0%, 100% { transform: scale(0.85); opacity: 0.5; box-shadow: 0 0 25px rgba(64, 96, 56, 0.25); }
+  50% { transform: scale(1.25); opacity: 0.95; box-shadow: 0 0 60px rgba(194, 155, 56, 0.45); }
+}
+
+.breathing-circle {
+  animation: breatheCycle 8s infinite ease-in-out;
+}
+
+/* Sound Slider */
+input[type=range] {
+  accent-color: var(--accent-green);
+}
+
+/* Modal Transitions */
+.modal-backdrop {
+  backdrop-filter: blur(10px);
+  background-color: rgba(17, 21, 26, 0.65);
+}
+
+/* View Sections Fade In */
+.tab-view {
+  display: none;
+  animation: fadeIn 0.35s ease-in-out forwards;
+}
+
+.tab-view.active-view {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
